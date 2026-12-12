@@ -1,7 +1,9 @@
 Rails.application.routes.draw do
   devise_for :users, skip: [:registrations]
   resources :pay_period_breakdowns do
-    resources :bill_records, only: :create
+    resources :bill_records, only: :create do
+      patch :paid_status, on: :member
+    end
   end
   resources :bill_records, only: %i[ edit update ]
   resources :payment_sources

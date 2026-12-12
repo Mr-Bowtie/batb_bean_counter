@@ -10,7 +10,7 @@
     <h2 class="vault-band" id="period-balance">Period balance</h2>
     <dl class="balance-metrics">
       <div><dt>Paycheck</dt><dd class="has-text-success">$<%= currencyDecorator(@pay_period_breakdown.paycheck_amount) %></dd></div>
-      <div><dt>Remaining Due</dt><dd class="has-text-danger">$<%= currencyDecorator(@remaining_bill_total_cents) %></dd></div>
+      <div><dt>Remaining Due</dt><dd id="period-remaining-due" class="has-text-danger" aria-live="polite">$<%= currencyDecorator(@remaining_bill_total_cents) %></dd></div>
       <div><dt>Total leftover</dt><dd class="has-text-success">$<%= currencyDecorator(@calculation[:leftover_funds]) %></dd></div>
     </dl>
     <dl class="balance-allocations">
@@ -62,7 +62,7 @@
       </div>
       <ul id="bill-records" class="ledger-list">
         <% @bill_records.each do |bill_record| %>
-          <li><%= render bill_record, return_to: pay_period_breakdown_path(@pay_period_breakdown), quick_status: true %></li>
+          <li><%= render bill_record, pay_period: @pay_period_breakdown, return_to: pay_period_breakdown_path(@pay_period_breakdown) %></li>
         <% end %>
       </ul>
     <% else %>

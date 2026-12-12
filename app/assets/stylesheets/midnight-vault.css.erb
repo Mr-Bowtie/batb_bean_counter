@@ -187,6 +187,7 @@
   cursor: pointer;
 }
 .status-toggle:hover { border-color: currentColor; }
+.record-line:has(.record-edit[aria-expanded="true"]) .status-toggle { visibility: hidden; }
 .period-records { container-type: inline-size; }
 .record-columns { display: none; }
 

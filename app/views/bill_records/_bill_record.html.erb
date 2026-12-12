@@ -1,6 +1,7 @@
 <% record_id = dom_id(bill_record) %>
+<% pay_period = local_assigns[:pay_period] %>
 <div id="<%= record_id %>" data-controller="bill-record-form">
-  <div class="<%= local_assigns[:quick_status] ? 'record-line' : 'bill-card-body' %>">
+  <div class="<%= pay_period ? 'record-line' : 'bill-card-body' %>">
     <h3 class="record-name">
       <%= bill_record.display_name %>
       <% if bill_record.every_check? %>
@@ -9,10 +10,12 @@
     </h3>
     <time class="record-date" datetime="<%= bill_record.date.iso8601 %>"><%= bill_record.date.strftime("%b %-d") %></time>
     <strong class="record-source has-text-info"><%= bill_record.source_name %></strong>
-    <% if local_assigns[:quick_status] %>
-      <%= button_to bill_record_path(bill_record), method: :patch,
-                    params: { bill_record: { paid: bill_record.paid? ? "0" : "1", return_to: local_assigns[:return_to] } },
-                    form_class: "record-status", class: "status-toggle #{bill_record.paid? ? 'has-text-success' : 'has-text-danger'}",
+    <% if pay_period %>
+      <%= button_to paid_status_pay_period_breakdown_bill_record_path(pay_period, bill_record), method: :patch,
+                    params: { bill_record: { paid: bill_record.paid? ? "0" : "1" } },
+                    form: { class: "record-status", data: { action: "turbo:submit-end->bill-record-form#restoreStatusFocus" } },
+                    class: "status-toggle #{bill_record.paid? ? 'has-text-success' : 'has-text-danger'}",
+                    id: "#{record_id}_status",
                     aria: { label: "#{bill_record.paid? ? 'Paid — mark due' : 'Due — mark paid'}: #{bill_record.display_name}" } do %>
         <span aria-hidden="true"><%= bill_record.paid? ? "✓" : "◇" %></span> <%= bill_record.paid? ? "Paid" : "Due" %>
       <% end %>
@@ -29,6 +32,9 @@
     </button>
   </div>
 
+  <% if local_assigns[:status_error] %>
+    <p class="record-form has-text-danger" role="alert"><%= status_error %></p>
+  <% end %>
   <div id="<%= record_id %>_form" class="record-form is-hidden" data-bill-record-form-target="panel">
     <%= render "bill_records/form",
                bill_record: bill_record,

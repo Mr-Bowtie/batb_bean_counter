@@ -46,6 +46,23 @@ RSpec.describe "/bill_records", type: :request do
     end
   end
 
+  describe "quick status" do
+    it "updates only the bill row and remaining due without navigating" do
+      [["1", "Paid", "$0.00"], ["0", "Due", "$1500.00"]].each do |paid, label, remaining|
+        patch paid_status_pay_period_breakdown_bill_record_path(pay_period_breakdown, bill_record),
+              params: { bill_record: { paid: } }, headers: { "Accept" => "text/vnd.turbo-stream.html" }
+
+        expect(response).to have_http_status(:ok)
+        expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+        streams = Nokogiri::HTML.fragment(response.body).css("turbo-stream")
+        expect(streams.map { |stream| stream["target"] }).to contain_exactly("bill_record_#{bill_record.id}", "period-remaining-due")
+        expect(streams.at_css(".status-toggle").text).to include(label)
+        expect(streams.find { |stream| stream["target"] == "period-remaining-due" }.text).to include(remaining)
+        expect(bill_record.reload.paid?).to eq(paid == "1")
+      end
+    end
+  end
+
   describe "PATCH /update" do
     it "saves each quick status change without altering the bill amount" do
       period_path = pay_period_breakdown_path(pay_period_breakdown)

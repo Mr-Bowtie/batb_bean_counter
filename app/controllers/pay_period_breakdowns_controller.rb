@@ -11,7 +11,7 @@ class PayPeriodBreakdownsController < ApplicationController
     @bill_records = @pay_period_breakdown.bill_records
                                       .includes(bill: :payment_source)
                                       .left_outer_joins(:bill)
-                                      .order(Arel.sql("bill_records.date ASC, bills.date_number ASC NULLS LAST"))
+                                      .order(Arel.sql("bill_records.date ASC, bills.date_number ASC NULLS LAST, bill_records.id ASC"))
     @new_bill_record = BillRecord.new(date: @pay_period_breakdown.pay_date)
     @calculation = @pay_period_breakdown.calculate
     @remaining_bill_total_cents = @calculation[:bill_amount_remaining]

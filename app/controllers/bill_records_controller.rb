@@ -1,6 +1,6 @@
 class BillRecordsController < ApplicationController
   before_action :set_bill_record, only: %i[ edit update ]
-  before_action :set_pay_period_breakdown, only: :create
+  before_action :set_pay_period_breakdown, only: %i[create paid_status]
 
   def create
     @bill_record = BillRecord.new(processed_bill_record_params)
@@ -20,6 +20,21 @@ class BillRecordsController < ApplicationController
   end
 
   def edit
+  end
+
+  def paid_status
+    @bill_record = @pay_period_breakdown.bill_records.find(params[:id])
+    paid = params.require(:bill_record).require(:paid)
+    valid = %w[0 1].include?(paid) && @bill_record.update(paid: paid == "1")
+    unless valid
+      @bill_record.reload
+      @status_error = "Could not update payment status."
+    end
+
+    respond_to do |format|
+      format.turbo_stream { render :paid_status, status: valid ? :ok : :unprocessable_entity }
+      format.html { redirect_to @pay_period_breakdown, alert: @status_error, status: :see_other }
+    end
   end
 
   def update

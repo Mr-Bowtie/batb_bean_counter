@@ -1,0 +1,7 @@
+<%= turbo_stream.replace @bill_record, method: :morph, partial: "bill_records/bill_record", locals: {
+  bill_record: @bill_record, pay_period: @pay_period_breakdown,
+  return_to: pay_period_breakdown_path(@pay_period_breakdown), status_error: @status_error
+} %>
+<% unless @status_error %>
+  <%= turbo_stream.update "period-remaining-due" do %>$<%= currencyDecorator(@pay_period_breakdown.calculate[:bill_amount_remaining]) %><% end %>
+<% end %>
