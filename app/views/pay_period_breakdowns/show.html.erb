@@ -29,7 +29,7 @@
     </div>
   </section>
 
-  <section class="vault-panel" aria-labelledby="period-bills">
+  <section class="vault-panel period-records" aria-labelledby="period-bills">
     <header class="vault-band ledger-header">
       <div>
         <h2 id="period-bills">Bills in this pay period</h2>
@@ -57,9 +57,12 @@
 
     </header>
     <% if @bill_records.any? %>
-      <ul id="bill-records" class="bill-cards">
+      <div class="record-line record-columns" aria-hidden="true">
+        <span>Bill</span><span>Date</span><span>Source</span><span>Status</span><span>Amount</span><span></span>
+      </div>
+      <ul id="bill-records" class="ledger-list">
         <% @bill_records.each do |bill_record| %>
-          <li class="bill-card"><%= render bill_record, return_to: pay_period_breakdown_path(@pay_period_breakdown), quick_status: true %></li>
+          <li><%= render bill_record, return_to: pay_period_breakdown_path(@pay_period_breakdown), quick_status: true %></li>
         <% end %>
       </ul>
     <% else %>

@@ -147,7 +147,7 @@
 .ledger-list { list-style: none; }
 .ledger-list > li { border-bottom: 1px solid var(--vault-rule); }
 .ledger-list > li:last-child { border-bottom: 0; }
-.period-entry { display: flex; align-items: center; gap: .75rem 1.25rem; flex-wrap: wrap; padding: 1.25rem; }
+.period-entry { display: grid; justify-items: start; gap: .75rem; padding: 1.1rem; }
 .vault .period-entry .has-text-centered { text-align: start !important; }
 .bill-cards {
   list-style: none;
@@ -159,7 +159,7 @@
 }
 .bill-card, .vault-flash { border: 3px double var(--vault-frame); background: var(--vault-ground); }
 .bill-card { min-width: 0; }
-.bill-card-body {
+.bill-card-body, .record-line {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, auto);
   align-items: center;
@@ -187,6 +187,29 @@
   cursor: pointer;
 }
 .status-toggle:hover { border-color: currentColor; }
+.period-records { container-type: inline-size; }
+.record-columns { display: none; }
+
+@container (min-width: 37rem) {
+  .record-line {
+    grid-template-columns: minmax(0, 2fr) minmax(3.4rem, .65fr) minmax(0, 1fr) 5rem minmax(4.5rem, .8fr) 3.2rem;
+    gap: .65rem;
+    padding-inline: clamp(.85rem, 1.6vw, 1.5rem);
+  }
+  .record-line > * { grid-area: auto; }
+  .record-line .status-toggle { white-space: nowrap; }
+  .record-columns {
+    display: grid;
+    border-bottom: 1px solid var(--vault-rule);
+    color: var(--vault-muted);
+    font-size: .725rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .record-columns > :nth-child(5) { text-align: end; }
+}
+
 a.record-edit { display: grid; min-height: 2.75rem; min-width: 2.75rem; place-items: center; text-decoration: underline; text-underline-offset: .2em; }
 .vault-flash {
   padding: .8rem 1rem;

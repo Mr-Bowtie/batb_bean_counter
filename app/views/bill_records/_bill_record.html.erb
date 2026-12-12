@@ -1,6 +1,6 @@
 <% record_id = dom_id(bill_record) %>
 <div id="<%= record_id %>" data-controller="bill-record-form">
-  <div class="bill-card-body">
+  <div class="<%= local_assigns[:quick_status] ? 'record-line' : 'bill-card-body' %>">
     <h3 class="record-name">
       <%= bill_record.display_name %>
       <% if bill_record.every_check? %>

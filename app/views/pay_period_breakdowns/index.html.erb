@@ -8,9 +8,9 @@
 <section class="vault-panel" aria-labelledby="period-register">
   <h2 id="period-register" class="vault-band">Period register</h2>
   <% if @pay_period_breakdowns.any? %>
-    <ul id="pay_period_breakdowns" class="ledger-list">
+    <ul id="pay_period_breakdowns" class="bill-cards">
       <% @pay_period_breakdowns.order(pay_date: :desc).each do |pay_period_breakdown| %>
-        <li class="period-entry">
+        <li class="bill-card period-entry">
           <%= render pay_period_breakdown %>
           <%= link_to "View details", pay_period_breakdown, class: "button is-primary is-outlined" %>
         </li>
