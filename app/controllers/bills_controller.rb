@@ -3,7 +3,9 @@ class BillsController < ApplicationController
 
   # GET /bills or /bills.json
   def index
-    @bills = Bill.all.includes(:payment_source)
+    @source_id = params.permit(:payment_source_id)[:payment_source_id].presence
+    @bills = Bill.includes(:payment_source)
+    @bills = @bills.where(payment_source_id: @source_id) if @source_id
   end
 
   # GET /bills/1 or /bills/1.json
@@ -21,17 +23,22 @@ class BillsController < ApplicationController
 
   # GET /bills_in_period
   def show_bills_in_period
-    if params[:start_date].empty? || params[:end_date].empty?
-      redirect_back_or_to bills_path, alert: "Ya, gotta have a start and end. C'mon!"
-    else
-      @start_date = params[:start_date]
-      @end_date = params[:end_date]
-      @bill_records = BillUtils.gatherInPeriod(Date.parse(params[:start_date]), Date.parse(params[:end_date]))
-      @period_balance = BillUtils.sum_paid_records(@bill_records)
+    filters = params.permit(:start_date, :end_date, :payment_source_id)
+    @source_id = filters[:payment_source_id].presence
+    @start_date, @end_date = filters.values_at(:start_date, :end_date)
+    if @start_date.blank? && @end_date.blank?
+      return redirect_to bills_path(payment_source_id: @source_id)
     end
+
+    start_date = filter_date(@start_date)
+    end_date = filter_date(@end_date)
+    unless start_date && end_date && start_date <= end_date
+      return redirect_to bills_path(payment_source_id: @source_id), alert: "Enter a start and end date in order."
+    end
+
+    @bill_records = BillUtils.gatherInPeriod(start_date, end_date, payment_source_id: @source_id)
+    @period_balance = BillUtils.sum_paid_records(@bill_records)
   end
-
-
 
   # POST /bills or /bills.json
   def create
@@ -76,6 +83,12 @@ class BillsController < ApplicationController
   end
 
   private
+    def filter_date(value)
+      Date.iso8601(value) if value.is_a?(String) && value.match?(/\A\d{4}-\d{2}-\d{2}\z/)
+    rescue Date::Error
+      nil
+    end
+
     # Use callbacks to share common setup or constraints between actions.
     def set_bill
       @bill = Bill.find(params[:id])

@@ -47,6 +47,20 @@ RSpec.describe "/bill_records", type: :request do
   end
 
   describe "PATCH /update" do
+    it "saves each quick status change without altering the bill amount" do
+      period_path = pay_period_breakdown_path(pay_period_breakdown)
+
+      [["1", 0], ["0", 1_500_00]].each do |paid, remaining|
+        patch bill_record_path(bill_record), params: { bill_record: { paid:, return_to: period_path } }
+
+        expect(response).to have_http_status(:see_other)
+        expect(response).to redirect_to(period_path)
+        expect(bill_record.reload.paid?).to eq(paid == "1")
+        expect(bill_record.amount).to eq(1_500_00)
+        expect(pay_period_breakdown.reload.calculate[:bill_amount_remaining]).to eq(remaining)
+      end
+    end
+
     it "updates the bill record amount, redirects back to the pay period, and refreshes totals" do
       patch bill_record_path(bill_record), params: {
         bill_record: {

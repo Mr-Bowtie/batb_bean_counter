@@ -95,7 +95,7 @@
 
 .vault-heading { margin-bottom: 1.3rem; }
 .vault-heading h1 { font: 400 clamp(2.05rem, 5vw, 4rem) / 1.08 var(--vault-serifs); letter-spacing: -.035em; }
-.vault-kicker, .record-columns, .balance-metrics dt, .record-marker {
+.vault-kicker, .balance-metrics dt, .record-marker {
   font-size: .725rem;
   font-weight: 700;
   letter-spacing: .12em;
@@ -147,27 +147,54 @@
 .ledger-list { list-style: none; }
 .ledger-list > li { border-bottom: 1px solid var(--vault-rule); }
 .ledger-list > li:last-child { border-bottom: 0; }
-.period-entry { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; padding: 1.25rem; }
+.period-entry { display: flex; align-items: center; gap: .75rem 1.25rem; flex-wrap: wrap; padding: 1.25rem; }
 .vault .period-entry .has-text-centered { text-align: start !important; }
-.vault :is(.record-line, .bill-line) {
+.bill-cards {
+  list-style: none;
   display: grid;
-  grid-template-columns: minmax(0, 2.3fr) minmax(3.3rem, .65fr) minmax(0, 1fr) minmax(3.3rem, .65fr) minmax(4.2rem, .8fr) 3.15rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  align-items: start;
+  gap: .85rem;
+  padding: clamp(.65rem, 1.6vw, 1.4rem);
+}
+.bill-card, .vault-flash { border: 3px double var(--vault-frame); background: var(--vault-ground); }
+.bill-card { min-width: 0; }
+.bill-card-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
   align-items: center;
-  gap: clamp(.45rem, 1vw, 1rem);
-  padding: .55rem clamp(.75rem, 1.7vw, 1.5rem);
+  gap: .35rem .65rem;
+  padding: .8rem;
   overflow-wrap: anywhere;
 }
-.vault .bill-line { grid-template-columns: minmax(0, 2.3fr) minmax(3.3rem, .65fr) minmax(0, 1fr) minmax(4.2rem, .8fr) 3.15rem; }
-.vault .record-columns { border-bottom: 1px solid var(--vault-rule); color: var(--vault-muted); }
-.record-name { font: 700 1.05rem / 1.25 var(--vault-serifs); }
-.record-tags { grid-area: 2 / 1 / auto / -1; font-size: .8rem; color: var(--vault-muted); }
-.record-date { color: var(--vault-muted); font-size: .9rem; }
+.record-name { grid-column: 1 / -1; font: 700 1.13rem / 1.25 var(--vault-serifs); }
+.record-date { grid-area: 2 / 1; color: var(--vault-muted); font-size: .9rem; }
+.record-source { grid-area: 3 / 1; }
+.record-amount { grid-area: 2 / 2; text-align: end; }
+.record-edit { grid-area: 3 / 2; justify-self: end; }
+.record-tags, .record-status { grid-column: 1 / -1; }
+.record-tags { font-size: .8rem; color: var(--vault-muted); }
 .record-marker { display: block; font: 700 .65rem / 1.5 Ubuntu, 'Trebuchet MS', sans-serif; letter-spacing: .08em; margin-top: .15rem; }
 .record-marker::before { content: '◆ '; }
-.record-status { font-size: .85rem; }
-.record-amount, .record-columns span:nth-last-child(2) { text-align: end; }
-.record-edit { justify-self: end; }
+.record-status { font-size: .875rem; }
+.status-toggle {
+  background: var(--vault-band);
+  border: 1px solid var(--vault-rule);
+  min-height: 2.75rem;
+  padding-inline: .7rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.status-toggle:hover { border-color: currentColor; }
 a.record-edit { display: grid; min-height: 2.75rem; min-width: 2.75rem; place-items: center; text-decoration: underline; text-underline-offset: .2em; }
+.vault-flash {
+  padding: .8rem 1rem;
+  margin-bottom: 1rem;
+  background: var(--vault-panel);
+  overflow-wrap: anywhere;
+}
+.vault-flash strong { display: inline-block; margin-inline-end: .6rem; font: 700 1rem var(--vault-serifs); }
 .record-form { border-top: 1px solid var(--vault-rule); background: var(--vault-band); padding: .8rem clamp(.75rem, 1.7vw, 1.5rem); }
 .ledger-empty { padding: 1.25rem; color: var(--vault-muted); }
 .vault-date-filter { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; padding: 1rem; border-bottom: 1px solid var(--vault-rule); }
@@ -190,7 +217,6 @@ a.record-edit { display: grid; min-height: 2.75rem; min-width: 2.75rem; place-it
     align-items: start;
   }
   .vault-page { grid-area: 1 / 2; }
-  .vault :is(.record-line, .bill-line) { padding-block: .7rem; }
   .vault-gallery::before, .vault-gallery::after {
     content: '';
     position: sticky;
@@ -204,14 +230,6 @@ a.record-edit { display: grid; min-height: 2.75rem; min-width: 2.75rem; place-it
 }
 
 @media (max-width: 46rem) {
-  .vault .record-columns { display: none; }
-  .vault :is(.record-line, .bill-line) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
-  .record-name { grid-column: 1 / -1; }
-  .record-source { grid-area: 2 / 2; }
-  .record-amount { grid-area: 2 / 3; }
-  .record-status { grid-area: 3 / 1; }
-  .record-edit { grid-area: 3 / 3; }
-  .record-tags { grid-row: 4; }
   .vault-mast::after { width: min(12rem, 72%); }
   .vault .navbar-menu { background: var(--vault-panel); }
 }

@@ -7,16 +7,13 @@
   <h2 class="vault-band">Remaining Due This Period: <span class="has-text-danger">$<%= currencyDecorator(@period_balance) %></span></h2>
   <%= render "date_filter" %>
   <% if @bill_records.any? %>
-    <div class="record-line record-columns" aria-hidden="true">
-      <span>Bill</span><span>Date</span><span>Source</span><span>Status</span><span>Amount</span><span></span>
-    </div>
-    <ul id="bills" class="ledger-list">
+    <ul id="bills" class="bill-cards">
       <% @bill_records.sort_by(&:date).each do |bill_record| %>
-        <li class="bill-record"><%= render bill_record %></li>
+        <li class="bill-card"><%= render bill_record, return_to: request.fullpath %></li>
       <% end %>
     </ul>
   <% else %>
-    <p class="ledger-empty">No bills matched these dates.</p>
+    <p class="ledger-empty">No bills match these filters.</p>
   <% end %>
 </section>
 <%= link_to "Back to all Bills", bills_path, class: "button is-warning is-outlined mt-5" %>

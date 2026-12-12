@@ -8,12 +8,9 @@
   <h2 class="vault-band" id="bill-register">Bill register</h2>
   <%= render "date_filter" %>
   <% if @bills.any? %>
-    <div class="bill-line record-columns" aria-hidden="true">
-      <span>Bill</span><span>Due on</span><span>Source</span><span>Amount</span><span></span>
-    </div>
-    <ul id="bills" class="ledger-list">
+    <ul id="bills" class="bill-cards">
       <% @bills.sort_by(&:date_number).each do |bill| %>
-        <li class="bill-line">
+        <li class="bill-card bill-card-body">
           <h3 class="record-name">
             <%= bill.name %>
             <% if bill.show_each_paycheck? %><span class="record-marker has-text-warning">Every paycheck</span><% end %>
@@ -27,6 +24,6 @@
       <% end %>
     </ul>
   <% else %>
-    <p class="ledger-empty">No bills yet.</p>
+    <p class="ledger-empty"><%= @source_id ? "No bills match this payment source." : "No bills yet." %></p>
   <% end %>
 </section>

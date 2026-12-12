@@ -2,7 +2,7 @@ class BillUtils
   # @param start_date [Date]
   # @param end_date [Date]
   # @return Array<BillRecord>
-  def self.gatherInPeriod(start_date, end_date)
+  def self.gatherInPeriod(start_date, end_date, payment_source_id: nil)
     return [] if start_date.blank? || end_date.blank? || end_date < start_date
 
     # create an in memory hash to quickly reference the correct, in context date, given the date number from the bill.
@@ -10,7 +10,9 @@ class BillUtils
     start_date.upto(end_date) { |date| date_correlations[date.day] = date }
 
     # gather all bills relevant to the given period
-    bill_ids = Bill.where(date_number: date_correlations.keys).map(&:id)
+    bills = Bill.where(date_number: date_correlations.keys)
+    bills = bills.where(payment_source_id:) if payment_source_id
+    bill_ids = bills.ids
     # Find any records for those bills in the given period
     found_records = BillRecord.where(date: start_date..end_date, bill_id: bill_ids)
 
@@ -27,7 +29,7 @@ class BillUtils
       found_records = BillRecord.where(date: start_date..end_date, bill_id: bill_ids)
     end
 
-    found_records.joins(:bill).order("bills.date_number").to_a
+    found_records.joins(:bill).includes(bill: :payment_source).order("bills.date_number").to_a
   end
 
   def self.createInPeriod(start_date, end_date)

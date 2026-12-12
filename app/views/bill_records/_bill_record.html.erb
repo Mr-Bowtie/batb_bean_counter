@@ -1,6 +1,6 @@
 <% record_id = dom_id(bill_record) %>
 <div id="<%= record_id %>" data-controller="bill-record-form">
-  <div class="record-line">
+  <div class="bill-card-body">
     <h3 class="record-name">
       <%= bill_record.display_name %>
       <% if bill_record.every_check? %>
@@ -9,7 +9,16 @@
     </h3>
     <time class="record-date" datetime="<%= bill_record.date.iso8601 %>"><%= bill_record.date.strftime("%b %-d") %></time>
     <strong class="record-source has-text-info"><%= bill_record.source_name %></strong>
-    <span class="record-status"><span aria-hidden="true"><%= bill_record.paid? ? "✓" : "◇" %></span> <%= bill_record.paid? ? "Paid" : "Due" %></span>
+    <% if local_assigns[:quick_status] %>
+      <%= button_to bill_record_path(bill_record), method: :patch,
+                    params: { bill_record: { paid: bill_record.paid? ? "0" : "1", return_to: local_assigns[:return_to] } },
+                    form_class: "record-status", class: "status-toggle #{bill_record.paid? ? 'has-text-success' : 'has-text-danger'}",
+                    aria: { label: "#{bill_record.paid? ? 'Paid — mark due' : 'Due — mark paid'}: #{bill_record.display_name}" } do %>
+        <span aria-hidden="true"><%= bill_record.paid? ? "✓" : "◇" %></span> <%= bill_record.paid? ? "Paid" : "Due" %>
+      <% end %>
+    <% else %>
+      <span class="record-status"><%= bill_record.paid? ? "Paid" : "Due" %></span>
+    <% end %>
     <strong class="record-amount has-text-danger">$<%= currencyDecorator(bill_record.amount) %></strong>
     <button type="button"
             class="button is-info is-outlined is-small record-edit"

@@ -26,11 +26,11 @@ class BillRecordsController < ApplicationController
     respond_to do |format|
       if @bill_record.update(processed_bill_record_params)
         format.html do
-          redirect_to redirect_target, notice: "Bill record was successfully updated."
+          redirect_to redirect_target, notice: "Bill record was successfully updated.", status: :see_other
         end
         format.json { render json: @bill_record, status: :ok }
       else
-        format.html { redirect_to redirect_target, alert: @bill_record.errors.full_messages.to_sentence }
+        format.html { redirect_to redirect_target, alert: @bill_record.errors.full_messages.to_sentence, status: :see_other }
         format.json { render json: @bill_record.errors, status: :unprocessable_entity }
       end
     end

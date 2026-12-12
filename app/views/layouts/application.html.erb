@@ -56,10 +56,10 @@
     <main class="vault-gallery">
       <div class="vault-page">
         <% if alert.present? %>
-          <div class="notification is-danger is-light" role="alert"><%= alert %></div>
+          <div class="vault-flash" role="alert"><strong class="has-text-danger">Notice</strong> <%= alert %></div>
         <% end %>
         <% if notice.present? %>
-          <div class="notification is-success is-light" role="status"><%= notice %></div>
+          <div class="vault-flash" role="status"><strong class="has-text-success">Confirmed</strong> <%= notice %></div>
         <% end %>
         <%= yield %>
       </div>
