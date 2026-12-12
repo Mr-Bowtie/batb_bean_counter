@@ -1,0 +1,5 @@
+<%= form_with url: show_bills_in_period_path, method: :get, class: "vault-date-filter" do |form| %>
+  <div><%= form.label :start_date, "Start", class: "label" %><%= form.date_field :start_date, value: @start_date, class: "input", required: true %></div>
+  <div><%= form.label :end_date, "End", class: "label" %><%= form.date_field :end_date, value: @end_date, class: "input", required: true %></div>
+  <%= form.submit "Show bills", class: "button is-primary is-outlined" %>
+<% end %>

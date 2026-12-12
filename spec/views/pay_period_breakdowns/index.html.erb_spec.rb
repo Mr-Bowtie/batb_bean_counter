@@ -20,6 +20,6 @@ RSpec.describe "pay_period_breakdowns/index", type: :view do
 
   it "renders a list of pay_period_breakdowns" do
     render
-    assert_select "div.pay-period-breakdown", count: 2
+    assert_select "li a", text: "View details", count: 2
   end
 end

@@ -1,6 +1,7 @@
 <%= form_with model: bill_record,
               url: local_assigns[:form_url],
               method: local_assigns[:form_method] || :patch,
+              namespace: local_assigns[:form_namespace],
               class: local_assigns[:form_class] do |form| %>
   <%= form.hidden_field :return_to, value: local_assigns[:return_to] %>
 

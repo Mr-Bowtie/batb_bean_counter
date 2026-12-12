@@ -1,20 +1,22 @@
-<div class="mx-2">
-  <% content_for :title, "Pay period breakdowns" %>
+<% content_for :title, "Pay period breakdowns" %>
 
-  <h1 class="title is-1 mb-6 has-text-centered">Pay Periods</h1>
+<header class="vault-heading">
+  <p class="vault-kicker">Paycheck ledger</p>
+  <h1>Pay Periods</h1>
+</header>
 
+<section class="vault-panel" aria-labelledby="period-register">
+  <h2 id="period-register" class="vault-band">Period register</h2>
   <% if @pay_period_breakdowns.any? %>
-    <div id="pay_period_breakdowns" class="grid mt-4">
+    <ul id="pay_period_breakdowns" class="ledger-list">
       <% @pay_period_breakdowns.order(pay_date: :desc).each do |pay_period_breakdown| %>
-        <div class="cell pay-period-breakdown">
+        <li class="period-entry">
           <%= render pay_period_breakdown %>
-          <p class="has-text-centered mt-3">
-            <%= link_to "View details", pay_period_breakdown, class: "button is-link is-light is-small" %>
-          </p>
-        </div>
+          <%= link_to "View details", pay_period_breakdown, class: "button is-primary is-outlined" %>
+        </li>
       <% end %>
-    </div>
+    </ul>
   <% else %>
-    <p class="has-text-centered has-text-grey mt-6">No pay period breakdowns yet.</p>
+    <p class="ledger-empty">No pay period breakdowns yet.</p>
   <% end %>
-</div>
+</section>

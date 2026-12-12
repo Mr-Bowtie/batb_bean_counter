@@ -1,62 +1,72 @@
-<div class="container mx-2">
-  <% content_for :title, "Pay period breakdown" %>
+<% content_for :title, "Pay period breakdown" %>
 
-  <section class="box">
-    <%= render @pay_period_breakdown %>
+<header class="vault-heading">
+  <p class="vault-kicker">Pay period breakdown</p>
+  <h1><%= @pay_period_breakdown.pay_date.to_fs(:long) %> – <%= (@pay_period_breakdown.next_pay_date - 1.day).to_fs(:long) %></h1>
+</header>
 
-    <div class="buttons is-centered mt-4">
+<div class="vault-ledger">
+  <section class="vault-panel period-balance" aria-labelledby="period-balance">
+    <h2 class="vault-band" id="period-balance">Period balance</h2>
+    <dl class="balance-metrics">
+      <div><dt>Paycheck</dt><dd class="has-text-success">$<%= currencyDecorator(@pay_period_breakdown.paycheck_amount) %></dd></div>
+      <div><dt>Remaining Due</dt><dd class="has-text-danger">$<%= currencyDecorator(@remaining_bill_total_cents) %></dd></div>
+      <div><dt>Total leftover</dt><dd class="has-text-success">$<%= currencyDecorator(@calculation[:leftover_funds]) %></dd></div>
+    </dl>
+    <dl class="balance-allocations">
+      <% @calculation[:allocations].each do |allocation| %>
+        <div>
+          <dt><%= allocation[:label] %> (<%= allocation[:percentage] %>%)</dt>
+          <dd class="has-text-info">$<%= currencyDecorator(allocation[:amount]) %></dd>
+        </div>
+      <% end %>
+    </dl>
+    <p class="period-meta">Every <%= pluralize(@pay_period_breakdown.pay_frequency, "day") %> · Next pay date: <%= @pay_period_breakdown.next_pay_date.to_fs(:long) %> · Created <%= time_ago_in_words(@pay_period_breakdown.created_at) %> ago</p>
+    <div class="buttons period-actions">
       <%= link_to "Edit", edit_pay_period_breakdown_path(@pay_period_breakdown), class: "button is-warning is-outlined" %>
       <%= link_to "Back to list", pay_period_breakdowns_path, class: "button is-light" %>
       <%= button_to "Delete", @pay_period_breakdown, method: :delete, data: { turbo_confirm: "Delete this breakdown?" }, class: "button is-danger is-outlined" %>
     </div>
   </section>
 
-  <section class="mt-6">
-    <h2 class="title is-4 has-text-centered">Distributables</h2>
-    <div class="grid mt-4">
-      <%= allocation_tile("Total leftover", @calculation[:leftover_funds], color_class: "has-text-success") %>
-      <% @calculation[:allocations].each do |allocation| %>
-        <%= allocation_tile("#{allocation[:label]} (#{allocation[:percentage]}%)", allocation[:amount]) %>
-      <% end %>
-    </div>
-  </section>
-
-  <section class="mt-6">
-    <h2 class="title is-4 has-text-centered">Bills in this pay period</h2>
-    <p class="has-text-centered subtitle is-5">
-      Remaining Due: <span class="has-text-danger">$<%= currencyDecorator(@remaining_bill_total_cents) %></span> / <span>$<%= currencyDecorator(@pay_period_breakdown.bill_total) %></span>
-    </p>
-
-    <div class="has-text-centered mt-4" data-controller="bill-record-form">
-      <button type="button"
-              class="button is-primary is-light"
-              data-bill-record-form-target="toggleButton"
-              data-action="bill-record-form#toggle">
-        Add Ad Hoc Bill
-      </button>
-
-      <div class="box mt-4 is-hidden" data-bill-record-form-target="panel">
-        <%= render "bill_records/form",
-                   bill_record: @new_bill_record,
-                   form_url: pay_period_breakdown_bill_records_path(@pay_period_breakdown),
-                   form_method: :post,
-                   return_to: pay_period_breakdown_path(@pay_period_breakdown),
-                   submit_label: "Create Bill Record",
-                   form_class: "mt-2" %>
+  <section class="vault-panel" aria-labelledby="period-bills">
+    <header class="vault-band ledger-header">
+      <div>
+        <h2 id="period-bills">Bills in this pay period</h2>
+        <p>$<%= currencyDecorator(@pay_period_breakdown.bill_total) %> total · <%= pluralize(@bill_records.size, "bill") %></p>
       </div>
-    </div>
+      <div class="ledger-add" data-controller="bill-record-form" data-bill-record-form-closed-label-value="Add Ad Hoc Bill">
+        <button type="button"
+                class="button is-primary is-outlined"
+                aria-expanded="false" aria-controls="ad-hoc-bill-form"
+                data-bill-record-form-target="toggleButton"
+                data-action="bill-record-form#toggle">
+          Add Ad Hoc Bill
+        </button>
 
+        <div id="ad-hoc-bill-form" class="box mt-4 is-hidden" data-bill-record-form-target="panel">
+          <%= render "bill_records/form",
+                     bill_record: @new_bill_record,
+                     form_url: pay_period_breakdown_bill_records_path(@pay_period_breakdown),
+                     form_method: :post,
+                     return_to: pay_period_breakdown_path(@pay_period_breakdown),
+                     submit_label: "Create Bill Record",
+                     form_class: "mt-2" %>
+        </div>
+      </div>
+
+    </header>
     <% if @bill_records.any? %>
-      <div id="bill-records" class="grid is-col-min-7 mt-4">
-        <% @bill_records.each do |bill_record| %>
-          <div class="cell bill-record <%= bill_record.every_check? ? "every-check" : "" %>">
-            <%= render bill_record, return_to: pay_period_breakdown_path(@pay_period_breakdown) %>
-          </div>
-        <% end %>
+      <div class="record-line record-columns" aria-hidden="true">
+        <span>Bill</span><span>Date</span><span>Source</span><span>Status</span><span>Amount</span><span></span>
       </div>
+      <ul id="bill-records" class="ledger-list">
+        <% @bill_records.each do |bill_record| %>
+          <li class="bill-record"><%= render bill_record, return_to: pay_period_breakdown_path(@pay_period_breakdown) %></li>
+        <% end %>
+      </ul>
     <% else %>
-      <p class="has-text-centered has-text-grey">No bills matched this pay period yet.</p>
+      <p class="ledger-empty">No bills matched this pay period yet.</p>
     <% end %>
   </section>
-
 </div>

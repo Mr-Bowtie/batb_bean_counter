@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" data-theme="dark">
   <head>
     <title><%= content_for(:title) || "Bean Counter" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -13,92 +13,56 @@
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
-    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "application", "midnight-vault", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="container">
-    <nav class="navbar mt-4" data-controller="navbar">
-      <div class="navbar-brand title is-1">
-        <%= link_to "Bean Counter", bills_path, class: "is-size-1" %>
-        <a
-          role="button"
-          class="navbar-burger"
-          aria-label="menu"
-          aria-expanded="false"
-          data-action='click->navbar#toggleMenu'
-        >
-          <span aria-hidden="true"></span>
-          <span aria-hidden="true"></span>
-          <span aria-hidden="true"></span>
-          <span aria-hidden="true"></span>
-        </a>
-      </div>
-      <div class="navbar-menu" data-navbar-target="menu">
-        <div class="navbar-start ml-4">
-          <div class="navbar-item nav-menu-item">
-            <%= link_to "Pay Periods",
-            pay_period_breakdowns_path,
-            class: "navbar-item is-size-4" %>
-          </div>
+  <body class="vault">
+    <header class="vault-mast">
+      <nav class="navbar" aria-label="Main navigation" data-controller="navbar">
+        <div class="navbar-brand">
+          <%= link_to bills_path, class: "vault-brand" do %>
+            <svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="currentColor">
+              <path d="M20 1 39 20 20 39 1 20ZM20 5l15 15-15 15L5 20Z M11 27h18m-16-3h14m-12-3-2-7h14l-2 7ZM16 17h8"/>
+            </svg>
+            Bean Counter
+          <% end %>
+          <button type="button" class="navbar-burger" aria-label="Toggle navigation" aria-controls="vault-nav" aria-expanded="false" data-action="navbar#toggleMenu">
+            <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+          </button>
         </div>
-        <div class="navbar-end">
-          <div class="ml-auto nav-menu-item">
-            <%= link_to "New bill", new_bill_path, class: "button is-info" %>
-          </div>
-
-          <div class="ml-2 nav-menu-item">
-            <%= link_to "New Pay Period", new_pay_period_breakdown_path, class: "button is-link" %>
-          </div>
-
-          <div class="ml-2 nav-menu-item">
-            <% if user_signed_in? %>
-              <%= button_to "Sign out", destroy_user_session_path, method: :delete, class: "button is-light", form: { data: { turbo: false } } %>
-            <% else %>
-              <%= link_to "Sign in", new_user_session_path, class: "button is-light" %>
-            <% end %>
-          </div>
-        </div>
-
-      </div>
-    </nav>
-
-    <div class="pt-4 pb-6">
-      <div class="is-flex is-align-items-center mb-2">
-        <%= form_with url: '/show_bills_in_period', method: :get do |form| %>
-          <div class="is-flex is-align-items-end is-justify-content-space-between">
-            <div class="field mr-2">
-              <%= form.label "Start", class: "label" %>
-              <div class="control">
-                <%= form.date_field :start_date, class: "input is-warning is-outlined" %>
+        <div id="vault-nav" class="navbar-menu" data-navbar-target="menu">
+          <% if user_signed_in? %>
+            <div class="navbar-start">
+              <%= link_to "Bills", bills_path, class: "navbar-item", aria: { current: controller_name == "bills" ? "page" : nil } %>
+              <%= link_to "Pay Periods", pay_period_breakdowns_path, class: "navbar-item", aria: { current: controller_name == "pay_period_breakdowns" ? "page" : nil } %>
+            </div>
+            <div class="navbar-end">
+              <div class="navbar-item vault-nav-actions">
+                <%= link_to "New Bill", new_bill_path, class: "button is-info is-outlined" %>
+                <%= link_to "New Pay Period", new_pay_period_breakdown_path, class: "button is-primary is-outlined" %>
+                <%= button_to "Sign out", destroy_user_session_path, method: :delete, class: "button is-light", form: { data: { turbo: false } } %>
               </div>
             </div>
-            <div class="field mr-4">
-              <%= form.label "End", class: "label" %>
-              <div class="control">
-                <%= form.date_field :end_date, class: "input is-warning is-outlined" %>
-              </div>
+          <% else %>
+            <div class="navbar-end">
+              <%= link_to "Sign in", new_user_session_path, class: "navbar-item" %>
             </div>
+          <% end %>
+        </div>
+      </nav>
+    </header>
 
-            <div class="has-text-centered">
-              <%= form.submit "submit", class: "button is-primary is-outlined" %>
-            </div>
-          </div>
+    <main class="vault-gallery">
+      <div class="vault-page">
+        <% if alert.present? %>
+          <div class="notification is-danger is-light" role="alert"><%= alert %></div>
         <% end %>
-
+        <% if notice.present? %>
+          <div class="notification is-success is-light" role="status"><%= notice %></div>
+        <% end %>
+        <%= yield %>
       </div>
-
-      <% if alert.present? %>
-        <div class="notification is-danger">
-          <%= alert %>
-        </div>
-      <% end %>
-      <% if notice.present? %>
-        <div class="notification is-success is-light">
-          <%= notice %>
-        </div>
-      <% end %>
-    </div>
-    <%= yield %>
+    </main>
   </body>
 </html>

@@ -1,17 +1,22 @@
-<div class="container mx-2">
-  <% content_for :title, "Bills in period" %>
-
-  <p class="has-text-centered subtitle is-4">Remaining Due This Period: <span class="has-text-danger"><%= currencyDecorator(@period_balance) %></span></p>
-  <div id="bills" class="grid mt-4">
-    <% @bill_records.sort_by(&:date).each do |bill_record| %>
-      <div class="cell bill-record">
-        <%= render bill_record %>
-      </div>
-    <% end %>
-  </div>
-
-  <%= link_to "Back to all Bills",bills_path, class: "button is-warning is-outlined mt-6" %>
-
-
-</div>
-
+<% content_for :title, "Bills in period" %>
+<header class="vault-heading">
+  <p class="vault-kicker">Bill register</p>
+  <h1>Bills in period</h1>
+</header>
+<section class="vault-panel">
+  <h2 class="vault-band">Remaining Due This Period: <span class="has-text-danger">$<%= currencyDecorator(@period_balance) %></span></h2>
+  <%= render "date_filter" %>
+  <% if @bill_records.any? %>
+    <div class="record-line record-columns" aria-hidden="true">
+      <span>Bill</span><span>Date</span><span>Source</span><span>Status</span><span>Amount</span><span></span>
+    </div>
+    <ul id="bills" class="ledger-list">
+      <% @bill_records.sort_by(&:date).each do |bill_record| %>
+        <li class="bill-record"><%= render bill_record %></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="ledger-empty">No bills matched these dates.</p>
+  <% end %>
+</section>
+<%= link_to "Back to all Bills", bills_path, class: "button is-warning is-outlined mt-5" %>

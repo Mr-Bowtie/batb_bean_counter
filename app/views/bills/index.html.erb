@@ -1,17 +1,32 @@
-<div class="mx-2">
-  <% content_for :title, "Bills" %>
+<% content_for :title, "Bills" %>
+<header class="vault-heading">
+  <p class="vault-kicker">Recurring expenses</p>
+  <h1>Bills</h1>
+</header>
 
-  <h1 class="title is-1 has-text-centered">Bills</h1>
-
-  <div id="bills" class="grid mt-4">
-    <% @bills.sort_by(&:date_number).each do |bill| %>
-      <div class="cell bill">
-        <%= render bill %>
-        <p class="has-text-centered mt-2">
-          <%= link_to "edit", edit_bill_path(bill), class: "has-text-warning" %>
-        </p>
-      </div>
-    <% end %>
-  </div>
-
-</div>
+<section class="vault-panel" aria-labelledby="bill-register">
+  <h2 class="vault-band" id="bill-register">Bill register</h2>
+  <%= render "date_filter" %>
+  <% if @bills.any? %>
+    <div class="bill-line record-columns" aria-hidden="true">
+      <span>Bill</span><span>Due on</span><span>Source</span><span>Amount</span><span></span>
+    </div>
+    <ul id="bills" class="ledger-list">
+      <% @bills.sort_by(&:date_number).each do |bill| %>
+        <li class="bill-line">
+          <h3 class="record-name">
+            <%= bill.name %>
+            <% if bill.show_each_paycheck? %><span class="record-marker has-text-warning">Every paycheck</span><% end %>
+          </h3>
+          <% if bill.tags.present? %><p class="record-tags">Tags: <%= bill.tags.join(", ") %></p><% end %>
+          <span class="record-date">Day <%= bill.date_number %></span>
+          <strong class="record-source has-text-info"><%= bill.payment_source.name %></strong>
+          <strong class="record-amount has-text-danger">$<%= currencyDecorator(bill.amount) %></strong>
+          <%= link_to "Edit", edit_bill_path(bill), class: "record-edit has-text-warning", aria: { label: "Edit #{bill.name}" } %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="ledger-empty">No bills yet.</p>
+  <% end %>
+</section>

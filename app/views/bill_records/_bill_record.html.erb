@@ -1,38 +1,31 @@
-<div id="<%= dom_id bill_record %>" data-controller="bill-record-form">
-  <p class="has-text-centered title is-4">
-    <%= bill_record.display_name %>
-  </p>
-  <p class="has-text-centered mt-2">
-    <%= bill_record.date %>
-  </p>
-
-  <p class="has-text-centered mt-2">
-    <strong class="has-text-info"><%= bill_record.source_name %></strong>
-  </p>
-
-  <p class="has-text-centered has-text-danger subtitle is-5 mt-3">
-    $<%= currencyDecorator(bill_record.amount) %>
-  </p>
-
-  <p class="has-text-centered mt-2">
-    Status:
-    <strong><%= bill_record.paid? ? "Paid" : "Due" %></strong>
-  </p>
-
-  <div class="has-text-centered mt-3">
+<% record_id = dom_id(bill_record) %>
+<div id="<%= record_id %>" data-controller="bill-record-form">
+  <div class="record-line">
+    <h3 class="record-name">
+      <%= bill_record.display_name %>
+      <% if bill_record.every_check? %>
+        <span class="record-marker has-text-warning">Every paycheck</span>
+      <% end %>
+    </h3>
+    <time class="record-date" datetime="<%= bill_record.date.iso8601 %>"><%= bill_record.date.strftime("%b %-d") %></time>
+    <strong class="record-source has-text-info"><%= bill_record.source_name %></strong>
+    <span class="record-status"><span aria-hidden="true"><%= bill_record.paid? ? "✓" : "◇" %></span> <%= bill_record.paid? ? "Paid" : "Due" %></span>
+    <strong class="record-amount has-text-danger">$<%= currencyDecorator(bill_record.amount) %></strong>
     <button type="button"
-            class="button is-info is-light is-small"
+            class="button is-info is-outlined is-small record-edit"
+            aria-expanded="false" aria-controls="<%= record_id %>_form"
             data-bill-record-form-target="toggleButton"
             data-action="bill-record-form#toggle">
       Edit
     </button>
   </div>
 
-  <div class="mt-4 is-hidden" data-bill-record-form-target="panel">
+  <div id="<%= record_id %>_form" class="record-form is-hidden" data-bill-record-form-target="panel">
     <%= render "bill_records/form",
                bill_record: bill_record,
                form_url: bill_record_path(bill_record),
                form_method: :patch,
+               form_namespace: record_id,
                return_to: local_assigns[:return_to],
                submit_label: "Save Changes",
                form_class: "mt-2" %>
