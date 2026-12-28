@@ -16,7 +16,7 @@
             <% if bill.show_each_paycheck? %><span class="record-marker has-text-warning">Every paycheck</span><% end %>
           </h3>
           <% if bill.tags.present? %><p class="record-tags">Tags: <%= bill.tags.join(", ") %></p><% end %>
-          <span class="record-date">Day <%= bill.date_number %></span>
+          <span class="record-date"><%= bill_due_label(bill) %></span>
           <strong class="record-source has-text-info"><%= bill.payment_source.name %></strong>
           <strong class="record-amount has-text-danger">$<%= currencyDecorator(bill.amount) %></strong>
           <%= link_to "Edit", edit_bill_path(bill), class: "record-edit has-text-warning", aria: { label: "Edit #{bill.name}" } %>

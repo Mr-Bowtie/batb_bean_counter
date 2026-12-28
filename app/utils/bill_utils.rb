@@ -10,9 +10,9 @@ class BillUtils
     start_date.upto(end_date) { |date| date_correlations[date.day] = date }
 
     # gather all bills relevant to the given period
-    bills = Bill.where(date_number: date_correlations.keys)
+    bills = Bill.all
     bills = bills.where(payment_source_id:) if payment_source_id
-    bill_ids = bills.ids
+    bill_ids = bills.where(due_month: nil, date_number: date_correlations.keys).ids
     # Find any records for those bills in the given period
     found_records = BillRecord.where(date: start_date..end_date, bill_id: bill_ids)
 
@@ -29,24 +29,24 @@ class BillUtils
       found_records = BillRecord.where(date: start_date..end_date, bill_id: bill_ids)
     end
 
-    found_records.joins(:bill).includes(bill: :payment_source).order("bills.date_number").to_a
-  end
+    yearly_bills = bills.where.not(due_month: nil)
+    yearly_bills.find_each do |bill|
+      (start_date.year..end_date.year).each do |year|
+        date = bill.yearly_due_date(year)
+        next unless (start_date..end_date).cover?(date)
 
-  def self.createInPeriod(start_date, end_date)
-    return [] if start_date.blank? || end_date.blank? || end_date < start_date
-
-    # create an in memory hash to quickly reference the correct, in context date, given the date number from the bill.
-    date_correlations = {}
-    start_date.upto(end_date) { |date| date_correlations[date.day] = date }
-
-    new_records = []
-    # gather all bills relevant to the given period
-    Bill.where(date_number: date_correlations.keys).each do |bill|
-      new_record = BillRecord.create(bill_id: bill.id, date: date_correlations[bill.date_number], amount: bill.amount)
-      new_records << new_record
+        bill.with_lock do
+          bill.bill_records.find_or_create_by!(recurrence_year: year) do |record|
+            record.date = date
+            record.amount = bill.amount
+          end
+        end
+      end
     end
 
-    new_records
+    history = BillRecord.where(bill_id: bills.select(:id), date: start_date..end_date)
+    found_records.or(history.where(bill_id: yearly_bills.select(:id))).or(history.where.not(recurrence_year: nil))
+      .joins(:bill).includes(bill: :payment_source).order(:date, :id).to_a
   end
 
   # @param records Array<BillRecord>

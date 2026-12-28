@@ -8,6 +8,27 @@ RSpec.describe "/pay_period_breakdowns", type: :request do
   end
 
   describe "POST /create" do
+    it "charges the full annual bill only in the pay period containing its due date" do
+      source = PaymentSource.create!(name: "Checking", payment_type: :checking_account)
+      Bill.create!(name: "Annual Permit", amount: 12_000, date_number: 15, due_month: 10, payment_source: source)
+
+      { "2026-10-01" => "$0.00", "2026-10-15" => "$120.00", "2026-10-08" => "$0.00",
+        "2026-10-29" => "$0.00" }.each do |pay_date, due|
+        post pay_period_breakdowns_path, params: {
+          pay_period_breakdown: { paycheck_amount: "500.00", pay_date:, pay_frequency: 14 }
+        }
+        follow_redirect!
+
+        expect(response).to have_http_status(:ok)
+        expect(Nokogiri::HTML(response.body).at_css("#period-remaining-due").text).to eq(due)
+        if due == "$120.00"
+          expect(response.body).to include("Annual Permit", "$380.00", "1 bill")
+        else
+          expect(response.body).not_to include("Annual Permit")
+        end
+      end
+    end
+
     it "creates a pay period with custom allocations" do
       expect do
         post pay_period_breakdowns_url, params: {

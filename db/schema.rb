@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_04_27_221354) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_28_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -22,6 +22,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_04_27_221354) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "amount", null: false
+    t.integer "recurrence_year"
+    t.index ["bill_id", "recurrence_year"], name: "index_bill_records_on_bill_id_and_recurrence_year", unique: true, where: "(recurrence_year IS NOT NULL)"
   end
 
   create_table "bill_records_pay_period_breakdowns", id: false, force: :cascade do |t|
@@ -40,6 +42,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_04_27_221354) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.boolean "show_each_paycheck", default: false
+    t.integer "due_month"
   end
 
   create_table "pay_period_allocations", force: :cascade do |t|

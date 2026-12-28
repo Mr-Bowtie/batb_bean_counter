@@ -21,10 +21,19 @@
     </div>
 
     <div class="field mt-4 ">
-      <%= form.label :date_number, style: "display: block", class: "label" %>
+      <%= form.label :date_number, "Due day", style: "display: block", class: "label" %>
       <div class="control">
         <%= form.text_field :date_number, class: "input" %>
       </div>
+    </div>
+
+    <div class="field mt-4 ">
+      <%= form.label :due_month, "Due month", class: "label" %>
+      <div class="control select full-width-select">
+        <%= form.select :due_month, Date::MONTHNAMES.drop(1).each_with_index.map { |month, i| [month, i + 1] },
+          { include_blank: "Every month" }, { aria: { describedby: "bill-due-month-help" } } %>
+      </div>
+      <p class="help" id="bill-due-month-help">Choose a month for a yearly bill. Leave Show each paycheck unchecked.</p>
     </div>
 
     <div class="field mt-4 ">

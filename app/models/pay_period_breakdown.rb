@@ -69,12 +69,18 @@ class PayPeriodBreakdown < ApplicationRecord
     return if pay_date.blank? || next_pay_date.blank?
 
     records = BillUtils.gatherInPeriod(pay_date, next_pay_date - 1.day)
-    records.each { |record| add_bill_record(record) }
+    records.each do |record|
+      if record.recurrence_year
+        record.with_lock { add_bill_record(record) unless record.pay_period_breakdowns.exists? }
+      elsif !record.bill.yearly?
+        add_bill_record(record)
+      end
+    end
   end
 
   def create_every_check_bill_records
     BillRecord.transaction do
-      Bill.where(show_each_paycheck: true).find_each do |bill|
+      Bill.where(show_each_paycheck: true, due_month: nil).find_each do |bill|
         record = BillRecord.find_or_create_by!(bill_id: bill.id, date: pay_date) do |new_record|
           new_record.amount = bill.amount
         end

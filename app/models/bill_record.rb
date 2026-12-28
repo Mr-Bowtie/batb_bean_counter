@@ -2,14 +2,15 @@
 #
 # Table name: bill_records
 #
-#  id         :bigint           not null, primary key
-#  date       :date
-#  message    :text
-#  paid       :boolean          default(FALSE)
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
-#  amount     :integer          not null
-#  bill_id    :integer
+#  id              :bigint           not null, primary key
+#  date            :date
+#  message         :text
+#  paid            :boolean          default(FALSE)
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  amount          :integer          not null
+#  bill_id         :integer
+#  recurrence_year :integer
 #
 class BillRecord < ApplicationRecord
   belongs_to :bill, optional: true
@@ -21,6 +22,7 @@ class BillRecord < ApplicationRecord
   validates :date, presence: true
   validates :amount, presence: true, numericality: { greater_than_or_equal_to: 0 }
   validate :message_present_for_adhoc_record
+  validate :date_stays_in_recurrence_year, if: :will_save_change_to_date?
 
   def display_name
     bill&.name.presence || message.presence || "Ad Hoc Bill"
@@ -35,6 +37,12 @@ class BillRecord < ApplicationRecord
   end
 
   private
+
+  def date_stays_in_recurrence_year
+    if recurrence_year && date && date.year != recurrence_year
+      errors.add(:date, "must stay in the yearly bill's occurrence year")
+    end
+  end
 
   def assign_default_amount
     self.amount ||= bill&.amount
